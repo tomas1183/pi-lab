@@ -10,7 +10,7 @@ A security-related container (a CrowdSec firewall bouncer) was discovered to hav
 
 ## Platform
 
-- **Uptime Kuma** — status monitoring and alerting, 15 monitors as of now, all feeding a shared notification channel.
+- **Uptime Kuma** — status monitoring and alerting, 16 monitors as of now, all feeding a shared notification channel.
 - **Glances** — live host/container resource monitoring (CPU, memory, per-container stats), no auth required for its own dashboard widget.
 
 ---
@@ -25,7 +25,7 @@ Kuma supports several monitor types, and picking the wrong one for a given servi
 | Ping | WAN/internet reachability | There's no HTTP endpoint that represents "is the internet up" |
 | TCP-Port | CrowdSec firewall bouncer | No web UI at all — just needs to confirm the port it listens on is actually open |
 | DNS | Full Pi-hole → Unbound resolution chain | Pi-hole's web UI being up doesn't prove DNS resolution actually works end-to-end; a DNS-type check that resolves a real domain through the resolver does |
-| Push | Backup-disk mount watchdog | There is nothing for Kuma to poll: the check has to run on the host and report in (see below) |
+| Push | Backup-disk mount watchdog; end-to-end check of a media-addon aggregator | There is nothing for Kuma to poll, or polling the web UI proves too little: the check has to run on the host, do real work, and report in (see below) |
 | HTTP(s) - Keyword | Prowlarr, FlareSolverr | A plain 200 OK isn't enough — both have failure modes where the page loads fine but the actual function is broken, so the check also requires a specific keyword in the response body |
 
 ### Gotcha: a redirect can make a broken check pass
@@ -72,10 +72,27 @@ Otherwise it reports "down" with the reason. Because it's a push monitor, a dead
 
 ---
 
+## End-to-end check for a service that degrades quietly: a media-addon aggregator
+
+An aggregator service (AIOStreams) combines results from several upstream sources and serves them to media apps. A plain HTTP monitor on its web page stays green while the thing users care about is broken: one slow or failing source can empty or stall the result list, and a TV app then gives up with a vague "failed to load" message.
+
+A small script on the host runs from cron every 30 minutes and calls the service's own authenticated search API for a stable, well-covered title, then reports to a Kuma **Push** monitor. It reports "up" only if all of these are true:
+- the API answers with HTTP 200 and a success flag;
+- it returns at least a minimum number of results (10);
+- it finishes inside a time limit (45 seconds).
+
+Otherwise it reports "down" with the specific reason ("returned only 3 streams," "search too slow"). A dead cron job or host also alerts, because the heartbeat stops. The login lives in a private file on the host with owner-only permissions, entered through a hidden prompt so it never appeared in a chat, a shell history, or this repo. The failure branch was tested with a dry-run mode (it prints what it *would* report), so the alert path was proven without actually paging anyone.
+
+**What building the check turned up:** while measuring baseline timings, one popular title took exactly 30 seconds. The service's log showed one upstream source, which depends on a Cloudflare-challenge solver, hitting its 30-second timeout and holding up the whole list. Capping that source's timeout at 10 seconds brought the same search down to about 10 seconds. The check also confirmed a bitrate filter was working: the largest result dropped from about 46 GB to about 17 GB.
+
+---
+
 ## Lessons Learned
 
 - **A container reporting "running" and a container doing its job are two different claims.** Glances proved this concretely — fully "up," fully wrong, and completely silent about it.
 - **The specific technical reason a failure class exists (a long-held connection vs. a healthy daemon) is what makes it possible to predict exactly which other containers share the same risk**, rather than treating each incident as a one-off surprise.
 - **A monitor needs to test the specific thing that can quietly break, not just "does this respond."** A redirect-following HTTP check, a plain container-up check, and a keyword-less health check all would have missed a real failure in this stack at some point — the fix each time was matching the check type to the actual failure mode, not just adding more monitors.
 - **A setting that makes failure quiet needs a monitor that makes it loud.** `nofail` on the backup disk kept boots safe but hid a missing disk; the push-style watchdog is what turned that back into an alert.
+- **Monitor what the user experiences, not just whether the process answers.** A synthetic search with thresholds on result count and latency catches the degraded-but-up state that an HTTP monitor can't, and building it exposed a slow-source problem nobody had noticed.
+- **Test the failure branch before you trust the alert.** A dry-run flag that prints the verdict proved the "down" path without sending a real alert.
 - **Manually fixing a recurring issue twice is the signal to automate it, not a reason to document the manual steps better.** The systemd unit removes the need for anyone to notice and intervene at all, which is strictly better than a well-documented manual fix for something that will keep recurring on a predictable trigger (every reboot).
