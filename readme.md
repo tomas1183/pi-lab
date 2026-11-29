@@ -23,7 +23,7 @@ theory alone.
 - NVMe boot configuration
 - SSH key-based authentication
 - Docker + Portainer container platform (~20 services)
-- Pi-hole DNS filtering with DHCP, Unbound recursive DNS resolver
+- Pi-hole DNS filtering with DHCP, Unbound recursive DNS resolver, extended to mobile devices away from home over Tailscale
 - VLAN segmentation with a zone-based firewall (UniFi)
 - Reverse proxy with friendly internal hostnames (nginx-proxy-manager)
 - Automated, encrypted, multi-destination backups (Duplicati): a separate
