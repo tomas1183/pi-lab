@@ -1,4 +1,4 @@
-## Case Study: Standing Up a Dedicated Windows Server Identity Lab (Status: Active)
+## Case Study: Standing Up a Dedicated Windows Server Identity Lab (Status: Laptop Lab Built and Paused; Hybrid Sync Demonstrated in a Hyper-V Lab)
 
 ### Context
 Part of a Microsoft identity-focused certification path: AZ-900 (Azure Fundamentals) completed, SC-300 (Identity and Access Administrator) in progress (course plus hands-on labs, including a separate Hyper-V domain lab and a cloud Microsoft Entra tenant). SC-300's hybrid-identity objectives — on-premises Active Directory synced to a cloud identity tenant, Conditional Access interacting with that sync — are the one part of this path that's genuinely replicable in a homelab. Azure administration itself (AZ-104) is mostly cloud-native and needs a real subscription, not self-hosted infrastructure; but a real on-prem Active Directory Domain Services forest, later paired with a cloud sync tool, is exactly how hybrid identity works in actual production environments.
@@ -7,7 +7,7 @@ Part of a Microsoft identity-focused certification path: AZ-900 (Azure Fundament
 The Raspberry Pi running the rest of this homelab is ARM — it cannot run Windows Server under any circumstances. A dedicated x86 machine was the only way to get real hands-on AD DS experience at home. A retired 2010-era laptop (originally carrying a dead battery and a non-genuine Windows 7 install, both dealt with before this box went anywhere near the network) became that machine, repurposed specifically for this.
 
 ### Goal
-Stand up a fully isolated Windows Server domain controller — its own dedicated VLAN and zone-based firewall policy (see `08-vlan-segmentation.md`) — to get real hands-on practice with AD DS now, and Entra Connect hybrid-identity sync next.
+Stand up a fully isolated Windows Server domain controller — its own dedicated VLAN and zone-based firewall policy (see `08-vlan-segmentation.md`) — to get real hands-on practice with AD DS. The laptop lab is built and paused for now; the hybrid-identity sync to Entra ID was demonstrated in a separate Hyper-V lab (see the hybrid sync case study below), and the laptop is the planned next place to build on once those labs are done.
 
 ### Platform
 - Repurposed 2010-era laptop, RAM upgraded, previous drive wiped and replaced
@@ -103,7 +103,7 @@ Sync a few lab users and groups from the on-prem domain into a free Entra ID ten
 - **Soft matching:** an on-prem user whose sign-in name matches an existing cloud-only user can merge with it, so lab users got distinct names.
 
 ### Not done yet
-Password writeback, Connect Health and Conditional Access labs (they need a time-limited premium trial), plus connecting the same AD to a second identity provider (Okta) and building a SAML app. Those are the next steps.
+Extending the same work to the laptop domain, password writeback, Connect Health and Conditional Access labs (they need a time-limited premium trial), plus connecting the same AD to a second identity provider (Okta) and building a SAML app. Those are the next steps.
 
 ---
 
