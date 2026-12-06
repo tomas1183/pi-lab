@@ -1,4 +1,4 @@
-## Case Study: Standing Up a Dedicated Windows Server Identity Lab (Status: In Progress)
+## Case Study: Standing Up a Dedicated Windows Server Identity Lab (Status: Active)
 
 ### Context
 Part of a Microsoft identity-focused certification path: AZ-900 (Azure Fundamentals) completed, SC-300 (Identity and Access Administrator) in progress (course plus hands-on labs, including a separate Hyper-V domain lab and a cloud Microsoft Entra tenant). SC-300's hybrid-identity objectives — on-premises Active Directory synced to a cloud identity tenant, Conditional Access interacting with that sync — are the one part of this path that's genuinely replicable in a homelab. Azure administration itself (AZ-104) is mostly cloud-native and needs a real subscription, not self-hosted infrastructure; but a real on-prem Active Directory Domain Services forest, later paired with a cloud sync tool, is exactly how hybrid identity works in actual production environments.
@@ -79,9 +79,31 @@ Rather than trusting the promotion wizard's own "success" message, ran the stand
 
 ---
 
-## What's Next
+## Case Study: Hybrid Identity, Syncing On-Prem AD to Microsoft Entra ID
 
-**Entra Connect** — pairing this on-premises forest with a cloud identity tenant to get real hands-on practice with the actual hybrid-identity sync mechanisms SC-300 tests. Not yet built; this document will be extended once that work is done.
+### Context
+The laptop domain controller stays a dedicated, VLAN-isolated lab. For the cloud-sync work I used a second small domain in Hyper-V on a desktop (a domain controller VM with the full desktop experience, plus a Windows 11 client). Entra Connect can't be installed on Server Core, and keeping the two labs separate means experiments in one can't break the other. This is a **home lab**, not a production deployment.
+
+### Goal
+Sync a few lab users and groups from the on-prem domain into a free Entra ID tenant with password hash synchronization, using a custom domain I own for sign-in names.
+
+### What was done
+1. Registered a domain, verified it in the Entra tenant with a DNS TXT record, and made it the primary domain.
+2. Added that domain as an **alternate UPN suffix** in the lab AD. The lab's own domain suffix isn't routable, so Entra can't verify it, and it has to be fixed *before* users are created or synced.
+3. Created a lab OU with test users and security groups, including a global-group to domain-local-group (AGDLP) pattern for a file-share permission exercise.
+4. Installed Entra Connect Sync on the DC VM with **password hash sync**, OU filtering to only the lab OU, and writeback left off.
+5. Signed in to the wizard with a **dedicated cloud-only setup account** holding a least-privilege role, then disabled it and removed the role afterward. The wizard rejects personal Microsoft accounts.
+6. Verified the users and groups appeared in Entra as synced from on-premises.
+
+### Gotchas worth remembering
+- **UPN suffix:** an unverifiable suffix triggers a wizard warning. Users on the verified suffix sync with the right sign-in name; users on an unverified one would be rewritten to the tenant's default suffix.
+- **Device registration prompt:** chose "this app only" so the domain controller wouldn't be registered as a device.
+- **Writeback options** need a paid tier and give the sync account extra rights in AD, so they stayed off on purpose.
+- **Scope and direction matter:** AD is the source of truth. Delta sync runs about every 30 minutes while the server is on, and anything changed while it was off is picked up on the next cycle. Moving a user *out* of the synced OU soft-deletes them in Entra, recoverable for 30 days.
+- **Soft matching:** an on-prem user whose sign-in name matches an existing cloud-only user can merge with it, so lab users got distinct names.
+
+### Not done yet
+Password writeback, Connect Health and Conditional Access labs (they need a time-limited premium trial), plus connecting the same AD to a second identity provider (Okta) and building a SAML app. Those are the next steps.
 
 ---
 
@@ -91,3 +113,6 @@ Rather than trusting the promotion wizard's own "success" message, ran the stand
 - **Two independently "working" systems don't guarantee a working end-to-end path.** The network firewall being correctly configured and the server reporting no errors were both true at the same time as the actual connection still failing — because of a third, independent layer neither side owned.
 - **Default-deny security does exactly what it's built to do, including to things you haven't thought of yet.** Every new outbound dependency from an isolated network needs its own deliberate rule; nothing should be assumed to "just work" by default.
 - **Never trust a remembered number for something with a real, limited, non-renewable cost without checking it live first** — and don't assume a test of an action with real side effects is free unless that side effect is explicitly isolated or confirmed low-cost first.
+- **A routable UPN suffix is a prerequisite, not a detail.** Entra only accepts sign-in names from domains verified in the tenant, so the suffix has to be sorted out before the first sync.
+- **Sync scope and direction decide what the cloud ends up with.** Choosing the OU, knowing AD is the source of truth, and knowing that leaving the scope deletes the cloud copy are the things that prevent surprises.
+- **Use a disposable, least-privilege account for a one-off install,** and remove its access afterward instead of reusing an everyday admin or the emergency account.

@@ -26,16 +26,16 @@ Kuma supports several monitor types, and picking the wrong one for a given servi
 | TCP-Port | CrowdSec firewall bouncer | No web UI at all — just needs to confirm the port it listens on is actually open |
 | DNS | Full Pi-hole → Unbound resolution chain | Pi-hole's web UI being up doesn't prove DNS resolution actually works end-to-end; a DNS-type check that resolves a real domain through the resolver does |
 | Push | Backup-disk mount watchdog; end-to-end check of a media-addon aggregator | There is nothing for Kuma to poll, or polling the web UI proves too little: the check has to run on the host, do real work, and report in (see below) |
-| HTTP(s) - Keyword | Prowlarr, FlareSolverr | A plain 200 OK isn't enough — both have failure modes where the page loads fine but the actual function is broken, so the check also requires a specific keyword in the response body |
+| HTTP(s) - Keyword | An indexer-manager app and a challenge-solving proxy | A plain 200 OK isn't enough — both have failure modes where the page loads fine but the actual function is broken, so the check also requires a specific keyword in the response body |
 
 ### Gotcha: a redirect can make a broken check pass
-Prowlarr's root URL (`/`) returns a 302 redirect, and Kuma follows up to 10 redirects by default — so a plain HTTP monitor pointed at `/` would report healthy even if the real underlying page failed, since it's really just checking that the redirect target also responds. Fixed by pointing the monitor at Prowlarr's dedicated `/ping` endpoint instead, which needs no auth and returns a direct, unambiguous `{"status":"OK"}`.
+The indexer manager's root URL (`/`) returns a 302 redirect, and Kuma follows up to 10 redirects by default — so a plain HTTP monitor pointed at `/` would report healthy even if the real underlying page failed, since it's really just checking that the redirect target also responds. Fixed by pointing the monitor at its dedicated `/ping` endpoint instead, which needs no auth and returns a direct, unambiguous `{"status":"OK"}`.
 
 ### Gotcha: "Keyword" isn't a field, it's a different monitor type
 In this version of Kuma, there's no way to just add a keyword check to a regular HTTP monitor — Keyword is its own separate entry in the Monitor Type dropdown, and the keyword input box only appears after switching to it. Easy to miss since every other setting (URL, interval, retries, status-page membership) carries over unchanged when switching types, so it looks like the same monitor with one new field rather than a type change.
 
-### Why FlareSolverr has its own monitor despite having no user-facing UI worth linking to
-FlareSolverr is a dependency two other services route through silently — specifically, a couple of media indexers rely on it to get past anti-bot challenges on some source sites. If FlareSolverr dies, those indexers and the dashboard that surfaces them all stay green, because nothing about their own health checks would notice — they'd just quietly stop returning results from certain sources. The FlareSolverr monitor exists specifically to catch that class of failure: a dependency that's invisible everywhere except in the actual data it should have produced.
+### Why the challenge-solving proxy has its own monitor despite having no user-facing UI worth linking to
+This proxy is a dependency other services route through silently — specifically, some indexers rely on it to get past anti-bot challenges on some source sites. If it dies, those indexers and the dashboard that surfaces them all stay green, because nothing about their own health checks would notice — they'd just quietly stop returning results from certain sources. Its monitor exists specifically to catch that class of failure: a dependency that's invisible everywhere except in the actual data it should have produced.
 
 ---
 
@@ -74,7 +74,7 @@ Otherwise it reports "down" with the reason. Because it's a push monitor, a dead
 
 ## End-to-end check for a service that degrades quietly: a media-addon aggregator
 
-An aggregator service (AIOStreams) combines results from several upstream sources and serves them to media apps. A plain HTTP monitor on its web page stays green while the thing users care about is broken: one slow or failing source can empty or stall the result list, and a TV app then gives up with a vague "failed to load" message.
+An aggregator service combines results from several upstream sources and serves them to media apps. A plain HTTP monitor on its web page stays green while the thing users care about is broken: one slow or failing source can empty or stall the result list, and a TV app then gives up with a vague "failed to load" message.
 
 A small script on the host runs from cron every 30 minutes and calls the service's own authenticated search API for a stable, well-covered title, then reports to a Kuma **Push** monitor. It reports "up" only if all of these are true:
 - the API answers with HTTP 200 and a success flag;

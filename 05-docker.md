@@ -165,11 +165,11 @@ What started as a two-container DNS stack has grown into a ~20-container homelab
 | DNS | pihole, unbound |
 | Networking / remote access | tailscale, nginx-proxy-manager, duckdns |
 | Security | crowdsec, crowdsec-firewall-bouncer |
-| Media | stremio, aiostreams, gluetun (VPN), prowlarr, flaresolverr |
+| Media services | a small group of media-related containers (details omitted) |
 | Home automation | homeassistant |
 | Monitoring / platform | portainer, watchtower, glances, uptime-kuma, homepage |
 | Backup | backup-server (Duplicati, see `07-backups.md`) |
-| AI-assisted administration | claude-code (a persistent Claude Code CLI session, containerized for isolation — no `docker.sock` mount, no host networking; it manages the rest of this stack by SSHing back out to the host like any other remote admin session, not by running with elevated container privileges) |
+| AI-assisted administration | claude-code (a persistent Claude Code CLI session in its own container: no `docker.sock` mount, no host networking, no elevated container privileges). It manages the rest of the stack by SSHing to the host as a normal user with its own dedicated key. **Honest limits:** that user can run Docker commands, which is root-equivalent on the host, so the container's isolation protects the host from the container itself, not from what the SSH path allows. The real controls are a dedicated key that can be revoked with one line, no passwordless `sudo` (privileged changes need a password only the owner types), and command-approval prompts in the session. |
 
 ### Volume Strategy Change: Named Volumes → Bind Mounts
 

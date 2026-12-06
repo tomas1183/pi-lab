@@ -60,7 +60,7 @@ SSH directory and authorized keys file secured with proper permissions.
 ### Step 4 - Verify Passwordless Login
 
 Command:
-ssh tomas683@192.168.1.38
+ssh <user>@192.168.1.38
 
 Result:
 Successfully logged in without being prompted for a password.

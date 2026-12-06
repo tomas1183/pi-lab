@@ -36,13 +36,13 @@ Reflexively rotating *everything* that was merely adjacent to an exposure would 
 ## Part 2: Public Exposure Scoping
 
 ### A separate, unrelated discovery
-While auditing dashboard tile links for a different reason, it surfaced that the reverse proxy (nginx-proxy-manager) had public DuckDNS proxy-host entries for far more services than intended. Only two services were ever meant to be reachable from the internet; in practice, five more were too — including the Docker management UI and the backup tool's own web UI.
+While auditing dashboard tile links for a different reason, it surfaced that the reverse proxy (nginx-proxy-manager) had public proxy-host entries for far more services than intended — including management interfaces such as the container-management UI and the backup tool's web UI. Only a small number were ever meant to be reachable from the internet.
 
 ### Why this was a real gap, not just messy config
-The router's port-forward for 80/443 isn't scoped to a specific hostname — it just hands matching traffic to the reverse proxy, which then matches purely on the HTTP `Host` header. That means "this address was never shared with anyone" is obscurity, not protection: anyone who guessed or found the hostname pattern had a working path straight to full container-management control, not just the two services that were supposed to be public.
+A router port-forward to the reverse proxy isn't scoped to a specific hostname — it just hands matching traffic to the proxy, which then matches purely on the HTTP `Host` header. That means "this address was never shared with anyone" is obscurity, not protection: anyone who guessed or found the hostname pattern had a working path straight to full container-management control, not just the services that were supposed to be public.
 
 ### Fix
-Confirmed which two services genuinely needed to stay public (a remote family member relies on one of them with her own separate configuration, so pure private/Tailscale-only access wasn't an option for that one). Disabled — not deleted — every other public proxy-host entry, dropping those services to LAN/Tailscale-only while keeping the configuration intact for a fast, low-risk re-enable if ever needed again.
+Confirmed which services genuinely needed to stay public (a remote family member relies on one of them with her own separate configuration, so pure private/Tailscale-only access wasn't an option for that one). Disabled — not deleted — every other public proxy-host entry, dropping those services to LAN/Tailscale-only while keeping the configuration intact for a fast, low-risk re-enable if ever needed again.
 
 ---
 

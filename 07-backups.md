@@ -136,7 +136,7 @@ Backup must be executed with sudo to ensure all container-owned files are includ
 ### Off-Device Backup
 
 Command (Windows PowerShell):
-scp tomas683@192.168.1.38:~/pihole-backup-YYYY-MM-DD.tar.gz .
+scp <user>@192.168.1.38:~/pihole-backup-YYYY-MM-DD.tar.gz .
 
 Result:
 Backup copied from Raspberry Pi to local system and stored in a synchronized OneDrive directory.

@@ -94,7 +94,7 @@ Connected to the Raspberry Pi using HDMI and USB keyboard.
 A setup wizard was presented on first boot, allowing creation of a user account.
 
 Configured:
-- Username: tomas683
+- Username: <user>
 - Password: (user-defined)
 
 Result:

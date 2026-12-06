@@ -34,12 +34,12 @@ All forward to `192.168.1.38`:
 | npm.framboise | Nginx Proxy Manager (its own UI) | 81 |
 | kuma.framboise | Uptime Kuma | 3001 |
 | duplicati.framboise | Duplicati | 8200 |
-| prowlarr.framboise | Prowlarr | 9696 |
+| media-tools.framboise | Media tooling | 9696 |
 
 ### Deliberately not given a friendly name
 - **UniFi/UDR7** — a separate device with its own IP and certificate; folding it into framboise's naming scheme would be a conceptual mismatch.
 - **Tailscale** — the dashboard tile just links to Tailscale's own cloud admin console; nothing self-hosted to proxy.
-- **Stremio/AIOStreams** — already intentionally public via a separate DuckDNS domain; adding an internal-only name too would be low-value, not harmful if ever wanted later.
+- **A media service** — already intentionally public via a separate dynamic-DNS name; adding an internal-only name too would be low-value, not harmful if ever wanted later.
 
 ---
 

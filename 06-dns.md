@@ -83,8 +83,8 @@ services:
       FTLCONF_dns_listeningMode: "all"
       DNSMASQ_LISTENING: "all" # Forces listening on all interfaces in host mode
     volumes:
-      - /home/tomas683/containers/pihole/etc-pihole:/etc/pihole
-      - /home/tomas683/containers/pihole/etc-dnsmasq.d:/etc/dnsmasq.d
+      - /home/<user>/containers/pihole/etc-pihole:/etc/pihole
+      - /home/<user>/containers/pihole/etc-dnsmasq.d:/etc/dnsmasq.d
 
 networks:
   dns_net:
