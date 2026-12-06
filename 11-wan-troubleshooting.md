@@ -1,7 +1,7 @@
-## Case Study: WAN Instability Investigation (ISP-Side, Status: Ongoing)
+## Case Study: WAN Instability Investigation (Status: Resolved, and My Own Conclusion Was Partly Wrong)
 
 ### Note on status
-Unlike most of this repo, this one doesn't end with a fix — it ends with a documented, evidence-backed case for an ISP escalation. Included anyway because the investigation itself, and catching a monitoring blind spot along the way, is the real value here.
+This one started as an evidence-backed case for an ISP escalation and ended as a correction of my own conclusion: much of what the router reported as WAN failures turned out to be noise from its own health check. Kept in full, because the investigation, and the correction, are the real value here. See the update section near the end.
 
 ---
 
@@ -32,9 +32,28 @@ The same signature reappeared about two weeks later: four more flap cycles withi
 
 ---
 
+## Update: The Alarms Were the Problem, Not the Line
+
+### What I found later
+The router's own alarm log was the evidence I had trusted most, so I looked at what actually produced those alarms. Its WAN health check (an SLA profile) probed a **single** public address every few seconds, with tight limits (1% packet loss, 50 ms latency, 10 ms jitter) and tripped on *any one* of them. A single probe target plus a jitter limit that tight can flag ordinary evening noise as a "WAN failed" event.
+
+### The fix
+Gave the health check three independent public targets, loosened the latency and jitter limits (100 ms and 25 ms), and required a majority of targets to fail before raising an alarm.
+
+### What happened next
+- **No router alarms for about two weeks.** The alarm list is empty, archived ones included, and no WAN-looking symptoms came up.
+- **One outage on the independent ping monitor** during that time: a roughly two-minute drop that lined up exactly with the router's own boot time, which I confirmed from its uptime. It was a reboot for a firmware update, not the ISP line. An earlier outage turned out to be the same kind of event.
+- **Another "WAN" symptom was not the WAN at all.** A streaming-buffering complaint came from a TV stuck on a weaker access point; forcing it to reconnect fixed it, with no WAN alarms in that window.
+
+### Honest limits
+The ping monitor needs about 90 seconds of continuous failure before it records an outage, so sub-90-second blips are invisible to it. "Resolved" here means two weeks with no alerts and no symptoms, not a proof that nothing ever drops. The monitoring stays in place.
+
+---
+
 ## Lessons Learned
 
 - **A monitor that exists is not the same as a monitor that works.** The retry-count misconfiguration sat silently wrong for weeks; only an unrelated routine check caught it. Any alerting threshold is worth occasionally testing against a known event, not just set-and-forget.
 - **Clean error counters are themselves a finding, not a dead end.** Ruling out the home side with concrete data (zero rx/tx errors) is what turns "my internet drops sometimes" into an actionable, specific ISP escalation.
 - **Timing patterns carry real diagnostic weight.** A tight cluster during peak hours, followed by total quiet, argues for a load-dependent upstream cause in a way that a vague "it happens sometimes" complaint never could.
-- **When two monitoring sources disagree, trust the one closer to the actual event.** The platform's own alarm log caught every occurrence; the generic ping monitor caught none of them, even retuned. For this specific failure mode, that made the vendor's own telemetry the primary source of truth, not the general-purpose tool.
+- **When two monitoring sources disagree, check what each one is actually measuring before choosing a winner.** I first trusted the router's alarm log over a ping monitor. Later I found those alarms came from a single-target probe with tight thresholds, so they were reporting probe noise as outages. Test the probe, not just the pipeline.
+- **Be willing to overturn your own written conclusion.** The original write-up argued for an ISP escalation. The follow-up evidence changed the picture, so the document says so plainly.
