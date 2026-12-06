@@ -31,7 +31,8 @@ theory alone.
 - Secrets management and public-exposure review
 - Monitoring and alerting (Uptime Kuma, Glances), including a push-style
   watchdog for the backup disk
-- Dedicated Windows Server identity lab (AD DS, VLAN-isolated) plus a hybrid-identity sync lab (on-prem AD to Microsoft Entra ID)
+- Dedicated Windows Server identity lab (AD DS, VLAN-isolated)
+- Hybrid identity lab: on-prem Active Directory synced to Microsoft Entra ID (Entra Connect, password hash sync, verified custom domain, scoped OU)
 
 ## Documentation
 
