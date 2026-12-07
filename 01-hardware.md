@@ -10,7 +10,7 @@ Set up Raspberry Pi 5 with NVMe storage.
 - Geekworm P579 V2 Case (active cooling)
 - RasTech 5V 5A Power Supply
 
-Runs headless, Ethernet-only — no Wi-Fi, no monitor/keyboard attached day-to-day.
+Runs headless, Ethernet-only; no Wi-Fi, no monitor/keyboard attached day-to-day.
 
 ## Steps Taken
 - Assembled Pi with NVMe HAT and SSD

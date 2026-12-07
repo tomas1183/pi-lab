@@ -14,9 +14,9 @@ Cloud+**, **LPI Linux Essentials**, **AWS Certified Cloud Practitioner**,
 **ITIL 4 Foundations**, **Microsoft AZ-900 (Azure Fundamentals)**, and a
 **BSIT degree from Western Governors University**. Currently in progress:
 **SC-300 (Identity and Access Administrator)**, studied alongside
-hands-on labs — the dedicated Windows Server/Active Directory identity
+hands-on labs; the dedicated Windows Server/Active Directory identity
 lab documented here, plus a Hyper-V domain lab and a Microsoft Entra
-tenant — so the material gets practiced for real, not just learned from
+tenant, so the material gets practiced for real, not just learned from
 theory alone.
 
 ## Features
