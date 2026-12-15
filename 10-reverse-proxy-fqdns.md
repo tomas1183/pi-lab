@@ -36,6 +36,8 @@ All forward to `192.168.1.38`:
 | duplicati.framboise | Duplicati | 8200 |
 | media-tools.framboise | Media tooling | 9696 |
 
+*These were the original names. They have since been replaced by names under a real domain, see Part 2.*
+
 ### Deliberately not given a friendly name
 - **UniFi/UDR7**: a separate device with its own IP and certificate; folding it into framboise's naming scheme would be a conceptual mismatch.
 - **Tailscale**: the dashboard tile just links to Tailscale's own cloud admin console; nothing self-hosted to proxy.
