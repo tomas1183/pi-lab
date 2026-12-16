@@ -33,6 +33,7 @@ theory alone.
   watchdog for the backup disk
 - Dedicated Windows Server identity lab (AD DS, VLAN-isolated)
 - Hybrid identity lab: on-prem Active Directory synced to Microsoft Entra ID (Entra Connect, password hash sync, verified custom domain, scoped OU)
+- Single sign-on for a self-hosted app with Microsoft Entra ID (OIDC, app registration, enterprise app assignment)
 
 ## Documentation
 
@@ -63,3 +64,4 @@ theory alone.
 
 **Identity Lab**
 - 14-identity-lab-addds.md
+- 15-entra-sso-immich.md
